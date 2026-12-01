@@ -773,7 +773,7 @@ function renderDropsCell(s) {
     rows.push(`<div class="drop-row"><span class="drop-name">${escHtml(name)}</span><span class="drop-meta"><span class="drop-pct">${pct}</span>${pxHtml}</span></div>`);
   }
   if (s.raw > 0 && s.id !== "wreckage") {
-    rows.push(`<div class="drop-foot">Gris / argent marchand : ~${fmtCopper(s.raw * 100)}/${unitFr(s.unit)}</div>`);
+    rows.push(`<div class="drop-foot">Gain au marchand : ~${fmtCopper(s.raw * 100)} / ${unitFr(s.unit)}</div>`);
   }
   return `<div class="drop-list">${rows.join("")}</div>`;
 }
@@ -1038,7 +1038,7 @@ function renderDetail(sel, inp) {
   const cut = $("ahCut").checked;
   const ahLabel = cut ? "Revente AH (net -5 %)" : "Revente AH";
   const chips = [
-    `<span class="chip raw">Vente au marchand : <b>${fmtSHtml(sel.raw)}</b></span>`,
+    `<span class="chip raw">Gain au marchand : <b>${fmtSHtml(sel.raw)}</b></span>`,
     `<span class="chip ah">${ahLabel} : <b>+${fmtSHtml(ahv)}</b></span>`,
     `<span class="chip sum">Gain total / ${unitFr(sel.unit)} : <b>${fmtSHtml(perKill(sel))}</b> (${modeLabel()})</span>`
   ];
@@ -1191,7 +1191,7 @@ function exportCsv() {
   const inp = inputs();
   const facName = { B: "Les deux", A: "Alliance privilégiée", H: "Horde privilégiée" };
   const head = ["Zone", "Monstre / Activité", "Niveau min", "Niveau max", "Faction", "Synergie de métier", "Particularités / méta",
-    "Butins gris / ventes au marchand", "Marchand brut par monstre (s)", "Bonus AH par monstre (s)", "Rythme par rapport au curseur", "Unité comptée", "Source de valeur",
+    "Butins / gain au marchand", "Marchand brut par monstre (s)", "Bonus AH par monstre (s)", "Rythme par rapport au curseur", "Unité comptée", "Source de valeur",
     "Or/h marchand uniquement", "Or/h marchand + AH"];
   const lines = [head.map(csvCell).join(",")];
   visibleSpots(inp).forEach(s => {
