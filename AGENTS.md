@@ -128,12 +128,12 @@ IDs AH suivis : 3182, 2319, 4232, 4234, 4235, 4304, 4306, 4338, 8169, 7067, 7068
 
 ## Modèles d'estimation (lignes ESTIM.)
 
-- **Dépeçage** : 22–29 → 1,8 Medium Leather + 0,1 Medium Hide ; 30–39 → 2,2 Heavy Leather +
-  0,1 Heavy Hide ; 40+ → 1,8 Thick Leather + 0,1 Thick Hide (Thick = monstres 40+).
+- **Dépeçage** : 1,00 cuir ou peau par cadavre (2,00 pour `vulture`), réparti selon les taux réels
+  par niveau (Cuir léger/moyen/lourd/épais et peaux correspondantes).
 - **Minage** : 1 filon tous les ~3 kobolds (Gold Ore, Iron Ore, Lesser Bloodstone Ore, Heavy Stone).
 - **Herbes** : rendement par nœud (Grave Moss ×2 ; Fadeleaf 1,5 + Goldthorn 1 + Khadgar's Whisker 0,5
   + Liferoot 0,5), `pace` 0,15 → ~23 nœuds/h au curseur par défaut.
-- **Pêche** : 1 coffre par prise, contenu estimé à 30 s.
+- **Pêche** : ~60 % de coffre par prise, contenu marchand estimé à 25 s (+ ~8 s AH).
 - Ne pas gonfler ces valeurs sans source : elles sont affichées comme estimations et la note de bas de
   page explique le modèle au lecteur.
 
