@@ -442,7 +442,7 @@
         <input type="number" id="level" min="20" max="42" step="1" value="32">
       </label>
       <label class="field">Monstres tués par heure <span class="val" id="kphVal">100</span>
-        <input type="range" id="kph" min="50" max="250" step="5" value="100">
+        <input type="range" id="kph" min="50" max="150" step="5" value="100">
       </label>
       <label class="field">Référence de prix AH
         <select id="ahPriceKind">
@@ -923,7 +923,7 @@ function loadPrefs() {
     if (!raw) return;
     const p = JSON.parse(raw);
     if (p.level != null) $("level").value = clamp(parseInt(p.level, 10) || 32, 20, 42);
-    if (p.kph != null) $("kph").value = clamp(parseInt(p.kph, 10) || 100, 50, 250);
+    if (p.kph != null) $("kph").value = clamp(parseInt(p.kph, 10) || 100, 50, 150);
     if (["zone", "lo", "raw", "ah", "gph"].includes(p.sort)) state.sort = p.sort;
     if (p.dir === 1 || p.dir === -1) state.dir = p.dir;
     if (p.fBracket) setSelectSafe("fBracket", p.fBracket);
