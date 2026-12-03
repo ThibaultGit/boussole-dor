@@ -98,7 +98,7 @@
   }
   .inputs {
     display: grid;
-    grid-template-columns: minmax(170px, 0.7fr) minmax(240px, 1fr) minmax(320px, 1.5fr);
+    grid-template-columns: minmax(170px, 0.7fr) minmax(240px, 1.2fr) minmax(220px, 1fr);
     gap: 14px 18px;
     align-items: end;
   }
@@ -422,7 +422,7 @@
   <header class="hero">
     <div class="hero-copy">
       <h1>La Boussole d'Or <span>· WoW: Forever, niveaux 20–42</span></h1>
-      <p>Ne perdez plus une heure sur une zone médiocre : entrez votre niveau, réglez votre cadence de chasse et voyez en temps réel quelle zone remplit le plus vite vos sacs — en vente directe au marchand ou dopée par les prix en direct de l'AH.</p>
+      <p>Ne perdez plus une heure sur une zone médiocre : entrez votre niveau, réglez votre cadence de chasse et voyez en temps réel quelle zone remplit le plus vite vos sacs grâce aux ventes au marchand et aux prix en direct de l'AH.</p>
       <p class="stamp">Données zones &amp; monstres : relevé du 13 nov. 2026, taux d'obtention vérifiés sur Wowhead Forever du 16 au 18 nov. 2026. Prix AH : synchronisation en direct sur ahprice, marché EU PvP · Horde.</p>
     </div>
     <div class="hero-art" id="heroArt" title="Cliquez pour une pluie de butin !">
@@ -444,21 +444,14 @@
       <label class="field">Monstres tués par heure <span class="val" id="kphVal">100</span>
         <input type="range" id="kph" min="50" max="250" step="5" value="100">
       </label>
-      <div>
-        <span class="field" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Or compté</span>
-        <div class="seg" role="group" aria-label="Or compté">
-          <button type="button" id="modeVendor" aria-pressed="true">Marchand uniquement (sans AH)</button>
-          <button type="button" id="modeAH" aria-pressed="false">Marchand + valeur AH</button>
-        </div>
-      </div>
-    </div>
-    <div class="opts">
       <label class="field">Référence de prix AH
         <select id="ahPriceKind">
           <option value="true">Valeur réelle (filtrée)</option>
           <option value="floor">Prix actuel</option>
         </select>
       </label>
+    </div>
+    <div class="opts">
       <label class="check" hidden style="display:none"><input type="checkbox" id="ahCut" checked>Net de commission HV (-5 %)</label>
       <label class="check" hidden style="display:none"><input type="checkbox" id="skinPenalty" checked>Temps de dépeçage (-15 % rythme)</label>
       <label class="check"><input type="checkbox" id="fReachable">Mon niveau uniquement</label>
@@ -688,7 +681,7 @@ const PROFS = [
 const $ = id => document.getElementById(id);
 const PREFS_KEY = "wow_forever_calc_prefs_v2";
 const AH_CACHE_KEY = "wow_forever_calc_ah_v1";
-const state = { mode: "vendor", sort: "gph", dir: -1, selected: null, pinned: false, prices: {}, ahMeta: null };
+const state = { mode: "ah", sort: "gph", dir: -1, selected: null, pinned: false, prices: {}, ahMeta: null };
 
 const AH_CFG = {
   market: "eu-pvp-horde",
@@ -808,7 +801,7 @@ function fmtDropQty(rate, unit, prof) {
     ? `${fmtRate(rate * 100)} % de chance`
     : `${fmtRate(rate)} par ${prof === "Dépeçage" ? "cadavre" : unitFr(unit)}`;
 }
-function modeLabel() { return state.mode === "ah" ? "marchand + AH" : "marchand uniquement"; }
+function modeLabel() { return "marchand + AH"; }
 function escHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -904,7 +897,6 @@ function savePrefs() {
     const prefs = {
       level: $("level").value,
       kph: $("kph").value,
-      mode: state.mode,
       sort: state.sort,
       dir: state.dir,
       fBracket: $("fBracket").value,
@@ -932,11 +924,6 @@ function loadPrefs() {
     const p = JSON.parse(raw);
     if (p.level != null) $("level").value = clamp(parseInt(p.level, 10) || 32, 20, 42);
     if (p.kph != null) $("kph").value = clamp(parseInt(p.kph, 10) || 100, 50, 250);
-    if (p.mode === "ah" || p.mode === "vendor") {
-      state.mode = p.mode;
-      $("modeVendor").setAttribute("aria-pressed", p.mode === "vendor");
-      $("modeAH").setAttribute("aria-pressed", p.mode === "ah");
-    }
     if (["zone", "lo", "raw", "ah", "gph"].includes(p.sort)) state.sort = p.sort;
     if (p.dir === 1 || p.dir === -1) state.dir = p.dir;
     if (p.fBracket) setSelectSafe("fBracket", p.fBracket);
@@ -1007,7 +994,7 @@ function inputs() {
   return { level, kph };
 }
 
-function perKill(s) { return s.raw + (state.mode === "ah" ? ahPerKill(s) : 0); }
+function perKill(s) { return s.raw + ahPerKill(s); }
 function gph(s, kph) { return kph * effectivePace(s) * perKill(s) / 100; }
 
 function visibleSpots(inp) {
@@ -1191,7 +1178,7 @@ function render() {
         <td>${tags}</td>
         <td class="drops">${renderDropsCell(s)}</td>
         <td class="n">${fmtSHtml(s.raw)}${unit}</td>
-        <td class="n" style="${state.mode === "vendor" ? "opacity:.45" : ""}" title="${ahNote}">${fmtSHtml(ahv)}${ahLive ? '<span class="ahdot mini ok"></span>' : ""}</td>
+        <td class="n" title="${ahNote}">${fmtSHtml(ahv)}${ahLive ? '<span class="ahdot mini ok"></span>' : ""}</td>
         <td class="n"><span class="gph">${fmtG(g)}</span>${pace}</td>
         <td class="c"><button type="button" class="btn small mapbtn" data-map="${s.id}" title="Ouvrir la carte de ${escHtml(s.zone)}">🗺️<span class="mapbtn-txt"> Carte</span></button></td>
       </tr>`;
@@ -1260,14 +1247,6 @@ function renderCards() {
     </article>`).join("");
 }
 
-function setMode(m) {
-  state.mode = m;
-  $("modeVendor").setAttribute("aria-pressed", m === "vendor");
-  $("modeAH").setAttribute("aria-pressed", m === "ah");
-  savePrefs();
-  render();
-}
-
 function setTab(farms) {
   $("tabFarms").setAttribute("aria-selected", farms);
   $("tabProf").setAttribute("aria-selected", !farms);
@@ -1281,8 +1260,6 @@ function setTab(farms) {
   $(id).addEventListener("change", onChange);
 });
 $("level").addEventListener("blur", () => { $("level").value = inputs().level; savePrefs(); });
-$("modeVendor").addEventListener("click", () => setMode("vendor"));
-$("modeAH").addEventListener("click", () => setMode("ah"));
 $("tabFarms").addEventListener("click", () => setTab(true));
 $("tabProf").addEventListener("click", () => setTab(false));
 $("autoPick").addEventListener("click", () => { state.pinned = false; render(); });
